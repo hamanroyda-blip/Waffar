@@ -1,0 +1,30 @@
+@using Waffar.Controllers
+@model List<RestaurantRow>
+@{ var me = (User)ViewBag.Me;
+   var stats = new (string, int)[] {
+     ("المطاعم المسجلة", Model.Count(r => r.Type == "مطعم")), ("الكافيهات", Model.Count(r => r.Type == "كافيه")),
+     ("المخابز", Model.Count(r => r.Type == "مخبز")), ("الحسابات المفعلة", Model.Count(r => r.IsActive)),
+     ("إجمالي الطلبات", Model.Sum(r => r.Orders)) }; }
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+  @foreach (var (label, value) in stats)
+  {
+    <div class="bg-white p-4 rounded-xl shadow border-r-4 border-emerald-500"><p class="text-xs text-gray-500">@label</p><b class="text-2xl">@value</b></div>
+  }
+</div>
+<div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
+  <table class="w-full text-right">
+    <tr class="bg-gray-100"><th class="p-2">الاسم</th><th>النوع</th><th>المدينة</th><th>الهاتف</th><th>العروض</th><th>الطلبات</th><th>الحالة</th></tr>
+    @foreach (var r in Model)
+    {
+      <tr class="border-b"><td class="p-2">@r.Name</td><td>@r.Type</td><td>@r.City</td><td>@r.Phone</td><td>@r.Offers</td><td>@r.Orders</td>
+        <td><form asp-action="Toggle" asp-route-id="@r.Id" method="post">@(r.IsActive ? "مفعل" : "معطل") <button class="btn text-xs">@(r.IsActive ? "تعطيل" : "تفعيل")</button></form></td></tr>
+    }
+  </table>
+</div>
+<form asp-action="Settings" method="post" class="box">
+  <h2>بياناتي</h2>
+  <label>الإيميل<input type="email" name="email" value="@me.Email" required /></label>
+  <label>كلمة المرور الحالية<input type="password" name="currentPassword" required /></label>
+  <label>كلمة المرور الجديدة (اختياري)<input type="password" name="newPassword" /></label>
+  <button class="btn">حفظ التغييرات</button>
+</form>

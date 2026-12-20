@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>وَفِّر - أنقذ وجبة، وفر مالك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="container mx-auto px-4 py-4 flex flex-wrap gap-2 justify-between items-center">
+      <a asp-controller="Home" asp-action="Index" class="text-2xl font-bold">🌿 وَفِّر</a>
+      <nav class="flex items-center gap-3">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+          if (User.IsInRole(Roles.Restaurant)) { <a asp-controller="Restaurant" asp-action="Index" class="btn">لوحتي</a> }
+          if (User.IsInRole(Roles.Customer)) { <a asp-controller="Customer" asp-action="Index" class="btn">حسابي</a> }
+          if (User.IsInRole(Roles.Admin)) { <a asp-controller="Admin" asp-action="Index" class="btn">لوحة الإدارة</a> }
+         
+          <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn">تسجيل الخروج</button></form>
+        }
+        else
+        {
+          <a asp-controller="Account" asp-action="Login" class="btn">تسجيل الدخول</a>
+          <a asp-controller="Account" asp-action="Register" class="btn">إنشاء حساب</a>
+        }
+      </nav>
+    </div>
+  </header>
+  <main class="container mx-auto px-4 py-8 space-y-6">
+    @if (TempData["Msg"] is string msg) { <p class="bg-amber-100 text-amber-800 p-3 rounded-lg">@msg</p> }
+    @RenderBody()
+  </main>
+</body>
+</html>

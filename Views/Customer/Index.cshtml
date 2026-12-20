@@ -1,0 +1,33 @@
+@model User
+@{ var addresses = (List<Address>)ViewBag.Addresses; var favorites = (List<User>)ViewBag.Favorites; var orders = (List<Order>)ViewBag.Orders; }
+<div class="box">
+  <h2>@Model.Name</h2>
+  <p>@Model.Phone، @Model.City</p>
+  <h4 class="font-bold">📦 طلباتي</h4>
+  @foreach (var o in orders)
+  {
+    <p class="bg-gray-50 border rounded-lg p-3">@o.Offer.Title من @o.Offer.Restaurant.Name (الكمية: @o.Quantity) <b class="text-emerald-700">@o.Status</b></p>
+  }
+  @if (orders.Count == 0) { <p>ما عندكش طلبات حالياً.</p> }
+  <h4 class="font-bold">♥ مطاعمي المفضلة</h4>
+  @foreach (var f in favorites)
+  {
+    <form asp-action="ToggleFavorite" asp-route-id="@f.Id" method="post" class="flex justify-between"><span>@f.Name، @f.City</span><button class="text-red-600">إزالة</button></form>
+  }
+  <h4 class="font-bold">📍 عناويني</h4>
+  @foreach (var a in addresses)
+  {
+    <form asp-action="DeleteAddress" asp-route-id="@a.Id" method="post" class="flex justify-between"><span>@a.Details</span><button class="text-red-600">حذف</button></form>
+  }
+  <form asp-action="AddAddress" method="post" class="flex gap-2"><input name="details" maxlength="250" placeholder="عنوان جديد" required /><button class="btn">إضافة</button></form>
+  <details>
+    <summary class="font-bold">تعديل بياناتي</summary>
+    <form asp-action="Settings" method="post" class="space-y-2">
+      <label>الاسم<input name="name" value="@Model.Name" required /></label>
+      <label>الهاتف<input name="phone" value="@Model.Phone" required /></label>
+      <label>المدينة<select name="city">@foreach (var c in Lists.Cities) { <option selected="@(c == Model.City)">@c</option> }</select></label>
+      <label>كلمة مرور جديدة (اختياري)<input type="password" name="password" /></label>
+      <button class="btn">حفظ التغييرات</button>
+    </form>
+  </details>
+</div>

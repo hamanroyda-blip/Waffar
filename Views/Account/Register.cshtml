@@ -1,0 +1,30 @@
+@model RegisterVm
+<form asp-action="Register" method="post" class="box auth">
+  <h2>إنشاء حساب</h2>
+  <div asp-validation-summary="All" class="error"></div>
+  <label>نوع الحساب</label>
+  <select asp-for="Role" id="role">
+    <option value="Customer">زبون</option>
+    <option value="Restaurant">مطعم / كافيه / مخبز</option>
+  </select>
+  <div id="biz">
+    <label>نوع النشاط</label>
+    <select asp-for="BusinessType">@foreach (var t in Lists.Types) { <option>@t</option> }</select>
+  </div>
+  <label>الاسم</label><input asp-for="Name" />
+  <label>رقم الهاتف</label><input asp-for="Phone" />
+  <label>المدينة</label>
+  <select asp-for="City">@foreach (var c in Lists.Cities) { <option>@c</option> }</select>
+  <label>كلمة المرور</label><input asp-for="Password" />
+  <button class="btn">إنشاء الحساب</button>
+</form>
+<script>
+    // @@ts-nocheck
+    const role = document.getElementById('role');
+    const biz = document.getElementById('biz');
+    function toggle() {
+        biz.hidden = role.value !== 'Restaurant';
+    }
+    role.addEventListener('change', toggle);
+    toggle();
+</script>

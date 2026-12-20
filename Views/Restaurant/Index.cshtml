@@ -1,0 +1,50 @@
+@model User
+@{
+    var offers = (List<Offer>)ViewBag.Offers; var orders = (List<Order>)ViewBag.Orders;
+}
+<div class="box wide">
+    <h2>@Model.Name - تجربة</h2>
+    <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+        <h4 class="font-bold text-emerald-800">إضافة صندوق مفاجئ جديد</h4>
+        <partial name="_OfferForm" model="new Offer { Quantity = 1 }" />
+    </div>
+
+    <h4 class="font-bold">📋 عروضي المعروضة</h4>
+    @foreach (var o in offers)
+    {
+        <details class="bg-gray-50 border rounded-lg p-3">
+            <summary class="@(o.Quantity == 0 ? "line-through text-gray-400" : "")">@o.Title | @o.NewPrice د.ل | المتبقي: @o.Quantity</summary>
+            <partial name="_OfferForm" model="o" />
+            <form asp-action="DeleteOffer" asp-route-id="@o.Id" method="post" onsubmit="return confirm('حذف العرض؟')"><button class="text-red-600 mt-2">حذف 🗑️</button></form>
+        </details>
+    }
+
+    <h4 class="font-bold">📦 الطلبات الواردة (@orders.Count)</h4>
+    @foreach (var r in orders)
+    {
+        <div class="bg-gray-50 border rounded-lg p-3 text-sm flex flex-wrap gap-2 justify-between">
+            <span>@r.Offer.Title (الكمية: @r.Quantity)، @r.Customer.Name (@r.Customer.Phone)</span>
+            <a class="btn text-xs" target="_blank" href="https://wa.me/218@(r.Customer.Phone.TrimStart('0'))">واتساب</a>
+            <form asp-action="SetStatus" asp-route-id="@r.Id" method="post" class="flex gap-1">
+                <select name="status"><option>جاهز</option><option>تم التسليم</option><option>ملغي</option></select>
+                <button class="btn text-xs">@r.Status: تحديث</button>
+            </form>
+        </div>
+    }
+
+    <details>
+        <summary class="font-bold">إعدادات الحساب</summary>
+        <form asp-action="Settings" method="post" enctype="multipart/form-data" class="space-y-2">
+            <label>اسم النشاط<input name="name" value="@Model.Name" required /></label>
+            <label>نوع النشاط<select name="type">@foreach (var t in Lists.Types) {
+                <option selected="@(t == Model.BusinessType)">@t</option>
+            }
+        </select></label>
+        <label>رقم الواتساب<input name="phone" value="@Model.Phone" required /></label>
+        <label>عنوان المحل<input name="details" value="@ViewBag.Address" maxlength="250" /></label>
+        <label>اللوجو<input type="file" name="image" accept="image/*" /></label>
+        <label>كلمة مرور جديدة (اختياري)<input type="password" name="password" /></label>
+        <button class="btn">حفظ التغييرات</button>
+    </form>
+</details>
+</div>

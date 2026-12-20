@@ -1,0 +1,31 @@
+@using Waffar.Controllers
+@model List<RestaurantCard>
+<div class="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg text-center">
+  <h1 class="text-3xl font-bold mb-2">احصل على طعام طازج وبأسعار مخفضة!</h1>
+  <p class="text-emerald-100">اختر المطعم أو الكافي وشوف عروضه.</p>
+</div>
+<form method="get" class="bg-white p-4 rounded-xl shadow flex flex-wrap items-center gap-3">
+  <label class="font-bold text-sm text-emerald-800">📍 المدينة:</label>
+  <select name="city" class="!w-48">
+    <option value="">جميع المدن</option>
+    @foreach (var c in Lists.Cities) { <option selected="@(c == (string?)ViewBag.City)">@c</option> }
+  </select>
+  <label class="font-bold text-sm text-emerald-800">🏷️ النشاط:</label>
+  <select name="type" class="!w-48">
+    <option value="">الكل</option>
+    @foreach (var t in Lists.Types) { <option selected="@(t == (string?)ViewBag.Type)">@t</option> }
+  </select>
+  <button class="btn">عرض</button>
+</form>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  @foreach (var r in Model)
+  {
+    <a asp-action="Restaurant" asp-route-id="@r.Id" class="bg-white border rounded-xl p-4 shadow hover:shadow-lg">
+      <img src="@(r.Image ?? "https://cdn-icons-png.flaticon.com/512/3170/3170733.png")" class="w-full h-32 object-cover rounded-lg mb-3" alt="@r.Name" />
+      <h3 class="font-bold text-emerald-900">@r.Name</h3>
+      <p class="text-sm text-gray-600">@r.Type، @r.City</p>
+      <p class="text-xs font-bold text-amber-800">العروض المتوفرة: @r.Available</p>
+    </a>
+  }
+</div>
+@if (Model.Count == 0) { <p class="text-gray-500">لا توجد مطاعم بهذا الاختيار حالياً.</p> }

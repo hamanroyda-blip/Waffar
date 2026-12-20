@@ -1,0 +1,8 @@
+@model LoginVm
+<form asp-action="Login" method="post" class="box auth">
+  <h2>تسجيل الدخول</h2>
+  <div asp-validation-summary="All" class="error"></div>
+  <label>رقم الهاتف أو الإيميل</label><input asp-for="Login" />
+  <label>كلمة المرور</label><input asp-for="Password" />
+  <button class="btn">دخول</button>
+</form>

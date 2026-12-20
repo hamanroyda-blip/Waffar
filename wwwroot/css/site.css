@@ -1,0 +1,30 @@
+body { font-family: 'Cairo', sans-serif; }
+.box { background:#fff; padding:1.5rem; border-radius:.75rem; box-shadow:0 1px 4px #0002; max-width:36rem; margin:auto; display:flex; flex-direction:column; gap:.6rem }
+.box h2 { font-size:1.5rem; font-weight:700; color:#065f46 }
+input, select { width:100%; border:1px solid #d1d5db; border-radius:.5rem; padding:.5rem; background:#fff }
+.btn { background:#059669; color:#fff; padding:.5rem 1rem; border-radius:.5rem; font-weight:600 }
+.btn:hover { background:#047857 }
+.error { color:#b91c1c }
+.box.wide {
+    max-width: 56rem;
+}
+
+    .box.wide input, .box.wide select {
+        padding: .8rem;
+        margin-top: .3rem;
+        font-size: 1rem;
+    }
+.box.auth {
+    max-width: 42rem;
+    padding: 2rem;
+}
+
+    .box.auth input, .box.auth select {
+        padding: .8rem;
+        font-size: 1rem;
+    }
+
+    .box.auth .btn {
+        padding: .8rem;
+        margin-top: .5rem;
+    }
