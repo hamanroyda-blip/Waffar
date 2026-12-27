@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Waffar.Data;
 using Waffar.Models;
+using System.Security.Claims;
 
 namespace Waffar.Controllers;
 
@@ -34,6 +35,13 @@ public class HomeController(AppDbContext db) : Controller
         ViewBag.Address = await db.Addresses.Where(a => a.UserId == id).Select(a => a.Details).FirstOrDefaultAsync();
         ViewBag.Offers = await db.Offers.Where(o => o.RestaurantId == id && !o.IsDeleted)
             .OrderBy(o => o.Quantity == 0).ThenByDescending(o => o.Id).ToListAsync();
+        var isFav = false;
+        if (User.IsInRole(Roles.Customer))
+        {
+            var me = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            isFav = await db.Favorites.AnyAsync(f => f.CustomerId == me && f.RestaurantId == id);
+        }
+        ViewBag.IsFavorite = isFav;
         return View(r);
     }
 
