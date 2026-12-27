@@ -67,6 +67,18 @@ public class CustomerController(AppDbContext db) : Controller
         else if (await db.Users.AnyAsync(u => u.Id == id && u.Role == Roles.Restaurant))
             db.Favorites.Add(new Favorite { CustomerId = Me, RestaurantId = id });
         await db.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+
+        var back = Request.Headers.Referer.ToString();
+        return !string.IsNullOrEmpty(back) ? Redirect(back) : RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Orders()
+    {
+        var orders = await db.Orders
+            .Include(o => o.Offer).ThenInclude(o => o.Restaurant)
+            .Where(o => o.CustomerId == Me)
+            .OrderByDescending(o => o.Id)
+            .ToListAsync();
+        return View(orders);
     }
 }

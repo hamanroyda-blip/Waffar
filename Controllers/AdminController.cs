@@ -8,7 +8,7 @@ using Waffar.Models;
 
 namespace Waffar.Controllers;
 
-public record RestaurantRow(int Id, string Name, string Type, string City, string Phone, bool IsActive, int Offers, int Orders);
+public record RestaurantRow(int Id, string Name, string Type, string City, string Phone, bool IsActive, int Offers, int Orders, decimal TotalSales);
 
 [Authorize(Roles = Roles.Admin)]
 public class AdminController(AppDbContext db) : Controller
@@ -17,10 +17,22 @@ public class AdminController(AppDbContext db) : Controller
 
     public async Task<IActionResult> Index()
     {
-        ViewBag.Me = await db.Users.FindAsync(Me);
-        var rows = await db.Users.Where(u => u.Role == Roles.Restaurant).OrderBy(u => u.IsActive).ThenBy(u => u.Name)
-            .Select(u => new RestaurantRow(u.Id, u.Name, u.BusinessType ?? "", u.City, u.Phone, u.IsActive,
-                u.Offers.Count(o => !o.IsDeleted), db.Orders.Count(r => r.Offer.RestaurantId == u.Id)))
+        var rows = await db.Users
+            .Where(u => u.Role == Roles.Restaurant)
+            .OrderBy(u => u.IsActive).ThenBy(u => u.Name)
+            .Select(u => new RestaurantRow(
+                u.Id,
+                u.Name,
+                u.BusinessType ?? "",
+                u.City,
+                u.Phone,
+                u.IsActive,
+                u.Offers.Count(o => !o.IsDeleted),
+                db.Orders.Count(r => r.Offer.RestaurantId == u.Id),
+                db.Orders
+                    .Where(r => r.Offer.RestaurantId == u.Id && r.Status == "تم التسليم")
+                    .Sum(r => (decimal?)(r.Offer.NewPrice * r.Quantity)) ?? 0m
+            ))
             .ToListAsync();
         return View(rows);
     }
@@ -33,6 +45,11 @@ public class AdminController(AppDbContext db) : Controller
         r.IsActive = !r.IsActive;
         await db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Settings()
+    {
+        return View(await db.Users.FindAsync(Me));
     }
 
     [HttpPost]
@@ -51,6 +68,6 @@ public class AdminController(AppDbContext db) : Controller
             await db.SaveChangesAsync();
             TempData["Msg"] = "تم حفظ التغييرات";
         }
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Settings));
     }
 }

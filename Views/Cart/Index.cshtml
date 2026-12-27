@@ -1,0 +1,66 @@
+﻿@model List<CartItem>
+@{
+    var total = Model.Sum(c => c.Offer.NewPrice * c.Quantity);
+    var oldTotal = Model.Sum(c => c.Offer.OldPrice * c.Quantity);
+    var saved = oldTotal - total;
+}
+
+<h1 class="text-lg font-extrabold text-gray-900">السلة</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="card-soft p-8 text-center">
+        <p class="text-sm font-bold text-gray-800">سلتك فارغة حالياً</p>
+        <p class="text-xs text-gray-500 mt-1 mb-4">أضف عروضاً من الرئيسية أو البحث لإتمام الحجز.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn">تصفح العروض</a>
+    </div>
+}
+else
+{
+    <div class="space-y-3">
+        @foreach (var item in Model)
+        {
+            <div class="card-soft p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-gray-900 truncate">@item.Offer.Title</p>
+                    <p class="text-xs text-gray-500 mt-0.5">@item.Offer.Restaurant.Name • @item.Offer.NewPrice.ToString("0.##") د.ل</p>
+                    <form asp-controller="Cart" asp-action="Remove" method="post" class="mt-1.5">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="text-[11px] font-bold text-red-500 hover:underline">حذف من السلة</button>
+                    </form>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <form asp-controller="Cart" asp-action="UpdateQty" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="delta" value="1" />
+                        <button class="h-8 w-8 rounded-lg bg-gray-100 hover:bg-gray-200 font-extrabold text-gray-700">+</button>
+                    </form>
+                    <span class="w-6 text-center text-sm font-extrabold">@item.Quantity</span>
+                    <form asp-controller="Cart" asp-action="UpdateQty" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="delta" value="-1" />
+                        <button class="h-8 w-8 rounded-lg bg-gray-100 hover:bg-gray-200 font-extrabold text-gray-700">−</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="card-soft p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold text-gray-500">
+            <span>السعر الأصلي</span>
+            <span class="line-through">@oldTotal.ToString("0.##") د.ل</span>
+        </div>
+        <div class="flex items-center justify-between text-xs font-bold text-emerald-700">
+            <span>إجمالي التوفير</span>
+            <span>@saved.ToString("0.##") د.ل</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-extrabold text-gray-900 pt-2 border-t border-gray-100">
+            <span>الإجمالي</span>
+            <span>@total.ToString("0.##") د.ل</span>
+        </div>
+        <form asp-controller="Cart" asp-action="Checkout" method="post" class="pt-2">
+            <button class="btn w-full !py-3">تأكيد الحجز وإرسال الطلب</button>
+        </form>
+    </div>
+}

@@ -1,31 +1,79 @@
 @using Waffar.Controllers
 @model List<RestaurantCard>
-<div class="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg text-center">
-  <h1 class="text-3xl font-bold mb-2">احصل على طعام طازج وبأسعار مخفضة!</h1>
-  <p class="text-emerald-100">اختر المطعم أو الكافي وشوف عروضه.</p>
+@{
+    var selectedCity = (string?)ViewBag.City;
+    var selectedType = (string?)ViewBag.Type;
+}
+
+<!-- البنر الترحيبي -->
+<div class="rounded-2xl bg-gradient-to-l from-emerald-700 to-emerald-600 text-white p-5 relative overflow-hidden">
+    <div class="relative z-10">
+        <p class="text-xs font-semibold text-emerald-100 mb-1">أنقذ وجبة، وفّر مالك</p>
+        <h1 class="text-xl font-extrabold leading-snug">احصل على طعام طازج وبأسعار مخفضة</h1>
+        <p class="text-xs text-emerald-50/90 mt-1.5">اختر المطعم أو الكافيه أو المخبز وتصفح العروض المتاحة.</p>
+    </div>
+    <div class="absolute -left-6 -bottom-8 h-28 w-28 rounded-full bg-white/10"></div>
 </div>
-<form method="get" class="bg-white p-4 rounded-xl shadow flex flex-wrap items-center gap-3">
-  <label class="font-bold text-sm text-emerald-800">📍 المدينة:</label>
-  <select name="city" class="!w-48">
-    <option value="">جميع المدن</option>
-    @foreach (var c in Lists.Cities) { <option selected="@(c == (string?)ViewBag.City)">@c</option> }
-  </select>
-  <label class="font-bold text-sm text-emerald-800">🏷️ النشاط:</label>
-  <select name="type" class="!w-48">
-    <option value="">الكل</option>
-    @foreach (var t in Lists.Types) { <option selected="@(t == (string?)ViewBag.Type)">@t</option> }
-  </select>
-  <button class="btn">عرض</button>
+
+<!-- التصفية -->
+<form method="get" class="card-soft p-3.5 space-y-2.5">
+    <div class="grid grid-cols-2 gap-2">
+        <select name="city" aria-label="المدينة">
+            <option value="">جميع المدن</option>
+            @foreach (var c in Lists.Cities)
+            {
+                <option value="@c" selected="@(c == selectedCity)">@c</option>
+            }
+        </select>
+        <select name="type" aria-label="نوع النشاط">
+            <option value="">كل الأنشطة</option>
+            @foreach (var t in Lists.Types)
+            {
+                <option value="@t" selected="@(t == selectedType)">@t</option>
+            }
+        </select>
+    </div>
+    <button class="btn w-full !py-2.5">عرض النتائج</button>
 </form>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-  @foreach (var r in Model)
-  {
-    <a asp-action="Restaurant" asp-route-id="@r.Id" class="bg-white border rounded-xl p-4 shadow hover:shadow-lg">
-      <img src="@(r.Image ?? "https://cdn-icons-png.flaticon.com/512/3170/3170733.png")" class="w-full h-32 object-cover rounded-lg mb-3" alt="@r.Name" />
-      <h3 class="font-bold text-emerald-900">@r.Name</h3>
-      <p class="text-sm text-gray-600">@r.Type، @r.City</p>
-      <p class="text-xs font-bold text-amber-800">العروض المتوفرة: @r.Available</p>
-    </a>
-  }
-</div>
-@if (Model.Count == 0) { <p class="text-gray-500">لا توجد مطاعم بهذا الاختيار حالياً.</p> }
+
+<!-- قائمة المتاجر -->
+@if (Model.Count == 0)
+{
+    <div class="card-soft p-8 text-center">
+        <p class="text-sm font-bold text-gray-700">لا توجد متاجر مطابقة لهذا الاختيار حالياً.</p>
+        <a asp-action="Index" class="btn btn-soft mt-3 !py-2 !text-xs">عرض الجميع</a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        @foreach (var r in Model)
+        {
+            <a asp-action="Restaurant" asp-route-id="@r.Id" class="card-soft overflow-hidden hover:shadow-md transition block no-underline">
+                <div class="h-40 w-full bg-emerald-50 relative overflow-hidden">
+                    @if (!string.IsNullOrEmpty(r.Image))
+                    {
+                        <img src="@r.Image" class="w-full h-full object-cover object-center" alt="@r.Name" />
+                    }
+                    else
+                    {
+                        <div class="w-full h-full flex items-center justify-center text-emerald-700/40">
+                            <svg class="h-14 w-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                                <path d="M2 7h20v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V7Z" />
+                            </svg>
+                        </div>
+                    }
+                    <span class="absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm @(r.Available > 0 ? "bg-emerald-700 text-white" : "bg-white/95 text-gray-600")">
+                        @(r.Available > 0 ? $"{r.Available} عروض متاحة" : "لا توجد عروض")
+                    </span>
+                </div>
+                <div class="p-3.5">
+                    <h3 class="text-base font-extrabold text-gray-900 truncate">@r.Name</h3>
+                    <p class="text-xs font-semibold text-gray-500 mt-0.5">@r.Type • @r.City</p>
+                </div>
+            </a>
+        }
+    </div>
+}

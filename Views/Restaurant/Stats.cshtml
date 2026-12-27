@@ -1,0 +1,44 @@
+﻿@{
+    int mealsSaved = ViewBag.MealsSaved ?? 0;
+    decimal revenue = ViewBag.TotalRevenue ?? 0m;
+    decimal savedForCustomers = ViewBag.TotalSavedForCustomers ?? 0m;
+    var topOffers = ViewBag.TopOffers as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+}
+
+<h1 class="text-lg font-extrabold text-gray-900">إحصائيات المتجر</h1>
+
+<div class="grid grid-cols-2 gap-3">
+    <div class="card-soft p-4">
+        <p class="text-xs font-semibold text-gray-500">وجبات تم إنقاذها</p>
+        <p class="text-2xl font-extrabold text-emerald-700 mt-1">@mealsSaved</p>
+    </div>
+    <div class="card-soft p-4">
+        <p class="text-xs font-semibold text-gray-500">إجمالي المبيعات</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-1">@revenue.ToString("0.##") <span class="text-xs font-bold">د.ل</span></p>
+    </div>
+</div>
+
+<div class="card-soft p-4">
+    <p class="text-xs font-semibold text-gray-500">إجمالي التوفير الذي حققته للزبائن</p>
+    <p class="text-xl font-extrabold text-emerald-700 mt-1">@savedForCustomers.ToString("0.##") د.ل</p>
+</div>
+
+<div class="card-soft p-4">
+    <h2 class="text-sm font-extrabold text-gray-900 mb-3">الأكثر مبيعاً</h2>
+    @if (!topOffers.Any())
+    {
+        <p class="text-xs text-gray-500 text-center py-4 bg-gray-50 rounded-xl">لا توجد مبيعات مكتملة بعد.</p>
+    }
+    else
+    {
+        <div class="space-y-2">
+            @foreach (var item in topOffers)
+            {
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2.5 text-xs">
+                    <span class="font-bold text-gray-900 truncate">@item.Title</span>
+                    <span class="shrink-0 font-extrabold text-emerald-700">@item.Qty مبيع (@(((decimal)item.Revenue).ToString("0.##")) د.ل)</span>
+                </div>
+            }
+        </div>
+    }
+</div>

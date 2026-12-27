@@ -1,0 +1,23 @@
+﻿@model User
+
+<a asp-action="Index" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline">
+    <span>→</span>
+    <span>رجوع إلى لوحة الإدارة</span>
+</a>
+
+<form asp-action="Settings" method="post" class="box auth">
+    <h2>بيانات المدير</h2>
+    <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+        <input type="email" name="email" value="@Model.Email" dir="ltr" required class="text-right" />
+    </div>
+    <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">كلمة المرور الحالية</label>
+        <input type="password" name="currentPassword" required />
+    </div>
+    <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">كلمة المرور الجديدة (اختياري)</label>
+        <input type="password" name="newPassword" minlength="8" placeholder="8 خانات على الأقل" />
+    </div>
+    <button class="btn w-full !py-3 mt-1">حفظ التغييرات</button>
+</form>

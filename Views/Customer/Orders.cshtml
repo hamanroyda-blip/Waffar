@@ -1,0 +1,43 @@
+﻿@model List<Order>
+
+<div class="flex items-center justify-between">
+    <h1 class="text-lg font-extrabold text-gray-900">طلباتي</h1>
+    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1">@Model.Count طلب</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card-soft p-8 text-center">
+        <p class="text-sm font-bold text-gray-800">لا توجد طلبات حالياً</p>
+        <p class="text-xs text-gray-500 mt-1 mb-4">تصفح العروض وأضف وجبتك الأولى إلى السلة.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn">تصفح العروض</a>
+    </div>
+}
+else
+{
+    <div class="space-y-3">
+        @foreach (var o in Model)
+        {
+            var total = o.Offer.NewPrice * o.Quantity;
+            var saved = (o.Offer.OldPrice - o.Offer.NewPrice) * o.Quantity;
+            var badge = o.Status == "تم التسليم"
+              ? "bg-emerald-50 text-emerald-700"
+              : o.Status == "ملغي"
+                ? "bg-red-50 text-red-600"
+                : "bg-amber-50 text-amber-700";
+
+            <div class="card-soft p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-extrabold text-gray-900">طلب #@o.Id</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold @badge">@o.Status</span>
+                </div>
+                <p class="text-sm font-bold text-gray-800">@o.Offer.Title</p>
+                <p class="text-xs text-gray-500 mt-0.5">@o.Offer.Restaurant.Name • الكمية: @o.Quantity</p>
+                <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100 text-xs">
+                    <span class="text-gray-400">@o.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
+                    <span class="font-extrabold text-emerald-700">@total.ToString("0.##") د.ل (وفرت @saved.ToString("0.##") د.ل)</span>
+                </div>
+            </div>
+        }
+    </div>
+}

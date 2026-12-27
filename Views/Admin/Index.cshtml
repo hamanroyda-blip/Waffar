@@ -1,30 +1,75 @@
 @using Waffar.Controllers
 @model List<RestaurantRow>
-@{ var me = (User)ViewBag.Me;
-   var stats = new (string, int)[] {
-     ("المطاعم المسجلة", Model.Count(r => r.Type == "مطعم")), ("الكافيهات", Model.Count(r => r.Type == "كافيه")),
-     ("المخابز", Model.Count(r => r.Type == "مخبز")), ("الحسابات المفعلة", Model.Count(r => r.IsActive)),
-     ("إجمالي الطلبات", Model.Sum(r => r.Orders)) }; }
-<div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-  @foreach (var (label, value) in stats)
-  {
-    <div class="bg-white p-4 rounded-xl shadow border-r-4 border-emerald-500"><p class="text-xs text-gray-500">@label</p><b class="text-2xl">@value</b></div>
-  }
-</div>
-<div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
-  <table class="w-full text-right">
-    <tr class="bg-gray-100"><th class="p-2">الاسم</th><th>النوع</th><th>المدينة</th><th>الهاتف</th><th>العروض</th><th>الطلبات</th><th>الحالة</th></tr>
-    @foreach (var r in Model)
+@{
+    var totalSales = Model.Sum(r => r.TotalSales);
+    var stats = new (string Label, string Value)[]
     {
-      <tr class="border-b"><td class="p-2">@r.Name</td><td>@r.Type</td><td>@r.City</td><td>@r.Phone</td><td>@r.Offers</td><td>@r.Orders</td>
-        <td><form asp-action="Toggle" asp-route-id="@r.Id" method="post">@(r.IsActive ? "مفعل" : "معطل") <button class="btn text-xs">@(r.IsActive ? "تعطيل" : "تفعيل")</button></form></td></tr>
-    }
-  </table>
+        ("المطاعم", Model.Count(r => r.Type == "مطعم").ToString()),
+        ("الكافيهات", Model.Count(r => r.Type == "كافيه").ToString()),
+        ("المخابز", Model.Count(r => r.Type == "مخبز").ToString()),
+        ("المفعّلة", Model.Count(r => r.IsActive).ToString()),
+        ("الطلبات", Model.Sum(r => r.Orders).ToString()),
+        ("إجمالي المبيعات", $"{totalSales:0.##} د.ل")
+    };
+}
+
+<div class="flex items-center justify-between gap-2">
+    <h1 class="text-lg font-extrabold text-gray-900">لوحة الإدارة</h1>
+    <a asp-action="Settings" class="btn btn-soft !py-2 !px-3.5 !text-xs">بياناتي وإعداداتي</a>
 </div>
-<form asp-action="Settings" method="post" class="box">
-  <h2>بياناتي</h2>
-  <label>الإيميل<input type="email" name="email" value="@me.Email" required /></label>
-  <label>كلمة المرور الحالية<input type="password" name="currentPassword" required /></label>
-  <label>كلمة المرور الجديدة (اختياري)<input type="password" name="newPassword" /></label>
-  <button class="btn">حفظ التغييرات</button>
-</form>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+    @foreach (var (label, value) in stats)
+    {
+        <div class="card-soft p-3.5 border-r-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-gray-500">@label</p>
+            <b class="text-lg font-extrabold text-gray-900">@value</b>
+        </div>
+    }
+</div>
+
+<div class="card-soft p-4 overflow-x-auto">
+    @if (Model.Count == 0)
+    {
+        <p class="text-sm font-bold text-gray-500 text-center py-6">لا توجد متاجر مسجلة بعد.</p>
+    }
+    else
+    {
+        <table class="w-full text-right text-sm whitespace-nowrap">
+            <thead>
+                <tr class="bg-gray-50 text-gray-600 text-xs font-bold">
+                    <th class="p-2.5 rounded-r-lg">الاسم</th>
+                    <th class="p-2.5">النوع</th>
+                    <th class="p-2.5">المدينة</th>
+                    <th class="p-2.5">الهاتف</th>
+                    <th class="p-2.5">العروض</th>
+                    <th class="p-2.5">الطلبات</th>
+                    <th class="p-2.5">المبيعات</th>
+                    <th class="p-2.5 rounded-l-lg">الحالة</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="p-2.5 font-bold text-gray-900">@r.Name</td>
+                        <td class="p-2.5">@r.Type</td>
+                        <td class="p-2.5">@r.City</td>
+                        <td class="p-2.5" dir="ltr">@r.Phone</td>
+                        <td class="p-2.5 font-semibold">@r.Offers</td>
+                        <td class="p-2.5 font-semibold">@r.Orders</td>
+                        <td class="p-2.5 font-extrabold text-emerald-700">@r.TotalSales.ToString("0.##") د.ل</td>
+                        <td class="p-2.5">
+                            <form asp-action="Toggle" asp-route-id="@r.Id" method="post" class="inline-flex items-center gap-2">
+                                <span class="rounded-full px-2 py-0.5 text-[11px] font-bold @(r.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")">
+                                    @(r.IsActive ? "مفعّل" : "معطّل")
+                                </span>
+                                <button class="btn !py-1 !px-2.5 !text-xs">@(r.IsActive ? "تعطيل" : "تفعيل")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

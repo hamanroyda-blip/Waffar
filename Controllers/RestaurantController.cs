@@ -92,4 +92,45 @@ public class RestaurantController(AppDbContext db, IWebHostEnvironment env) : Co
         }
         return RedirectToAction(nameof(Index));
     }
+    public async Task<IActionResult> Offers()
+    {
+        var offers = await db.Offers
+            .Where(o => o.RestaurantId == Me && !o.IsDeleted)
+            .OrderByDescending(o => o.Id)
+            .ToListAsync();
+        return View(offers);
+    }
+
+    public async Task<IActionResult> Orders()
+    {
+        var orders = await db.Orders
+            .Include(o => o.Offer).Include(o => o.Customer)
+            .Where(o => o.Offer.RestaurantId == Me)
+            .OrderByDescending(o => o.Id)
+            .ToListAsync();
+        return View(orders);
+    }
+
+    public async Task<IActionResult> Stats()
+    {
+        var completed = await db.Orders.Include(o => o.Offer)
+            .Where(o => o.Offer.RestaurantId == Me && o.Status == "تم التسليم")
+            .ToListAsync();
+        ViewBag.MealsSaved = completed.Sum(o => o.Quantity);
+        ViewBag.TotalRevenue = completed.Sum(o => o.Offer.NewPrice * o.Quantity);
+        ViewBag.TotalSavedForCustomers = completed.Sum(o => (o.Offer.OldPrice - o.Offer.NewPrice) * o.Quantity);
+        ViewBag.TopOffers = completed
+            .GroupBy(o => o.Offer.Title)
+            .Select(g => new { Title = g.Key, Qty = g.Sum(x => x.Quantity), Revenue = g.Sum(x => x.Offer.NewPrice * x.Quantity) })
+            .OrderByDescending(x => x.Qty)
+            .Take(5)
+            .ToList();
+        return View();
+    }
+
+    public async Task<IActionResult> Profile()
+    {
+        ViewBag.Address = await db.Addresses.Where(a => a.UserId == Me).Select(a => a.Details).FirstOrDefaultAsync();
+        return View(await db.Users.FindAsync(Me));
+    }
 }

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215032152_Init";
+    public override string LastMigrationId => "20261226171953_AddCartItems";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -48,6 +48,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("Addresses");
+            });
+
+        modelBuilder.Entity("Waffar.Models.CartItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("CustomerId")
+                    .HasColumnType("int");
+
+                b.Property<int>("OfferId")
+                    .HasColumnType("int");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OfferId");
+
+                b.HasIndex("CustomerId", "OfferId")
+                    .IsUnique();
+
+                b.ToTable("CartItems");
             });
 
         modelBuilder.Entity("Waffar.Models.Favorite", b =>
@@ -202,6 +229,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Waffar.Models.CartItem", b =>
+            {
+                b.HasOne("Waffar.Models.User", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Waffar.Models.Offer", "Offer")
+                    .WithMany()
+                    .HasForeignKey("OfferId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Customer");
+
+                b.Navigation("Offer");
             });
 
         modelBuilder.Entity("Waffar.Models.Favorite", b =>

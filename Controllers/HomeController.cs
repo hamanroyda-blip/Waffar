@@ -36,4 +36,23 @@ public class HomeController(AppDbContext db) : Controller
             .OrderBy(o => o.Quantity == 0).ThenByDescending(o => o.Id).ToListAsync();
         return View(r);
     }
+
+    public async Task<IActionResult> Search(string? q, string? city, string? type)
+    {
+        if (User.IsInRole(Roles.Restaurant)) return RedirectToAction("Index", "Restaurant");
+        var offers = db.Offers.Include(o => o.Restaurant)
+            .Where(o => !o.IsDeleted && o.Quantity > 0 && o.Restaurant.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(q))
+            offers = offers.Where(o => o.Title.Contains(q) || o.Restaurant.Name.Contains(q) || o.Restaurant.City.Contains(q));
+        if (!string.IsNullOrEmpty(city))
+            offers = offers.Where(o => o.Restaurant.City == city);
+        if (!string.IsNullOrEmpty(type))
+            offers = offers.Where(o => o.Restaurant.BusinessType == type);
+
+        ViewBag.Q = q;
+        ViewBag.City = city;
+        ViewBag.Type = type;
+        return View(await offers.OrderByDescending(o => o.Id).ToListAsync());
+    }
 }

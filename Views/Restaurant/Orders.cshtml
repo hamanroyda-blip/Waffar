@@ -1,0 +1,48 @@
+﻿@model List<Order>
+
+<div class="flex items-center justify-between">
+    <h1 class="text-lg font-extrabold text-gray-900">طلبات الزبائن</h1>
+    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1">@Model.Count طلب</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card-soft p-8 text-center text-xs font-bold text-gray-500">لا توجد طلبات واردة حالياً.</div>
+}
+else
+{
+    <div class="space-y-3">
+        @foreach (var r in Model)
+        {
+            var badge = r.Status == "تم التسليم"
+              ? "bg-emerald-50 text-emerald-700"
+              : r.Status == "ملغي"
+                ? "bg-red-50 text-red-600"
+                : "bg-amber-50 text-amber-700";
+
+            <div class="card-soft p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-extrabold text-gray-900">#@r.Id • @r.Customer.Name</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold @badge">@r.Status</span>
+                </div>
+                <p class="text-xs font-semibold text-gray-600">@r.Offer.Title (الكمية: @r.Quantity) • @((r.Offer.NewPrice * r.Quantity).ToString("0.##")) د.ل</p>
+                <p class="text-[11px] text-gray-400 mt-1" dir="ltr">@r.Customer.Phone</p>
+
+                <div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-gray-100">
+                    <a class="btn btn-soft !py-1.5 !px-3 !text-xs" target="_blank" href="https://wa.me/218@(r.Customer.Phone.TrimStart('0'))">واتساب</a>
+                    @if (r.Status is not ("ملغي" or "تم التسليم"))
+                    {
+                        <form asp-action="SetStatus" asp-route-id="@r.Id" method="post" class="flex items-center gap-1.5 flex-1">
+                            <select name="status" class="!py-1.5 !text-xs flex-1">
+                                <option value="جاهز">جاهز</option>
+                                <option value="تم التسليم" selected>تم التسليم</option>
+                                <option value="ملغي">ملغي</option>
+                            </select>
+                            <button class="btn !py-1.5 !px-3 !text-xs shrink-0">تحديث</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -62,8 +62,14 @@ public class AccountController(AppDbContext db) : Controller
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+       
+     
+        // ← استبدل السطر القديم بهذه الثلاث أسطر:
+        if (user.Role == Roles.Admin) return RedirectToAction("Index", "Admin");
+        if (user.Role == Roles.Restaurant) return RedirectToAction("Index", "Restaurant");
         return RedirectToAction("Index", "Home");
     }
+    
 
     [HttpPost]
     public async Task<IActionResult> Logout()
