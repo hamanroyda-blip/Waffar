@@ -68,6 +68,7 @@ public class AdminController(AppDbContext db) : Controller
         foreach (var o in offers)
         {
             var dt = o.CreatedAt.ToLocalTime();
+            if (dt.Year < 2020) dt = new DateTime(2026, 12, 28);
             var key = (o.RestaurantId, o.Restaurant.Name, o.Restaurant.BusinessType ?? "", dt.Year, dt.Month);
             var val = map.GetValueOrDefault(key);
             map[key] = (val.Unsold + (o.NewPrice * o.Quantity), val.Sold);
@@ -76,6 +77,7 @@ public class AdminController(AppDbContext db) : Controller
         foreach (var r in orders)
         {
             var dt = r.CreatedAt.ToLocalTime();
+            if (dt.Year < 2020) dt = new DateTime(2026, 12, 28);
             var key = (r.Offer.RestaurantId, r.Offer.Restaurant.Name, r.Offer.Restaurant.BusinessType ?? "", dt.Year, dt.Month);
             var val = map.GetValueOrDefault(key);
             map[key] = (val.Unsold, val.Sold + (r.Offer.NewPrice * r.Quantity));
