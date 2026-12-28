@@ -117,8 +117,8 @@ public class RestaurantController(AppDbContext db, IWebHostEnvironment env) : Co
             .Where(o => o.Offer.RestaurantId == Me && o.Status == "تم التسليم")
             .ToListAsync();
         ViewBag.MealsSaved = completed.Sum(o => o.Quantity);
-        ViewBag.TotalRevenue = completed.Sum(o => o.Offer.NewPrice * o.Quantity);
-        ViewBag.TotalSavedForCustomers = completed.Sum(o => (o.Offer.OldPrice - o.Offer.NewPrice) * o.Quantity);
+        ViewBag.TotalRevenue = completed.Sum((Func<Order, decimal>)(o => (decimal)(o.Offer.NewPrice * o.Quantity)));
+        ViewBag.TotalSavedForCustomers = completed.Sum((Func<Order, decimal>)(o => (decimal)((o.Offer.OldPrice - o.Offer.NewPrice) * o.Quantity)));
         ViewBag.TopOffers = completed
             .GroupBy(o => o.Offer.Title)
             .Select(g => new { Title = g.Key, Qty = g.Sum(x => x.Quantity), Revenue = g.Sum(x => x.Offer.NewPrice * x.Quantity) })

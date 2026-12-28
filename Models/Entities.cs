@@ -35,7 +35,9 @@ public class Offer
     public int Quantity { get; set; }
     public string? ImagePath { get; set; }
     public bool IsDeleted { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
 
 public class Order
 {
