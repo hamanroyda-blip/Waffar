@@ -8,7 +8,7 @@ using Waffar.Models;
 
 namespace Waffar.Controllers;
 
-public record RestaurantRow(int Id, string Name, string Type, string City, string Phone, bool IsActive, int Offers, int Orders, decimal TotalSales);
+public record RestaurantRow(int Id, string Name, string Type, string City, string Phone, bool IsActive, int Offers, int Orders, decimal ActiveOffersValue);
 
 [Authorize(Roles = Roles.Admin)]
 public class AdminController(AppDbContext db) : Controller
@@ -18,22 +18,22 @@ public class AdminController(AppDbContext db) : Controller
     public async Task<IActionResult> Index()
     {
         var rows = await db.Users
-            .Where(u => u.Role == Roles.Restaurant)
-            .OrderBy(u => u.IsActive).ThenBy(u => u.Name)
-            .Select(u => new RestaurantRow(
-                u.Id,
-                u.Name,
-                u.BusinessType ?? "",
-                u.City,
-                u.Phone,
-                u.IsActive,
-                u.Offers.Count(o => !o.IsDeleted),
-                db.Orders.Count(r => r.Offer.RestaurantId == u.Id),
-                db.Orders
-                    .Where(r => r.Offer.RestaurantId == u.Id && r.Status == "تم التسليم")
-                    .Sum(r => (decimal?)(r.Offer.NewPrice * r.Quantity)) ?? 0m
-            ))
-            .ToListAsync();
+          .Where(u => u.Role == Roles.Restaurant)
+          .OrderBy(u => u.IsActive).ThenBy(u => u.Name)
+          .Select(u => new RestaurantRow(
+              u.Id,
+              u.Name,
+              u.BusinessType ?? "",
+              u.City,
+              u.Phone,
+              u.IsActive,
+              u.Offers.Count(o => !o.IsDeleted),
+              db.Orders.Count(r => r.Offer.RestaurantId == u.Id),
+              u.Offers
+                  .Where(o => !o.IsDeleted && o.Quantity > 0)
+                  .Sum(o => (decimal?)(o.NewPrice * o.Quantity)) ?? 0m
+          ))
+          .ToListAsync();
         return View(rows);
     }
 

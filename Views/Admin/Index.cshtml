@@ -1,7 +1,7 @@
 @using Waffar.Controllers
 @model List<RestaurantRow>
 @{
-    var totalSales = Model.Sum(r => r.TotalSales);
+    var totalOffersValue = Model.Sum(r => r.ActiveOffersValue);
     var stats = new (string Label, string Value)[]
     {
         ("المطاعم", Model.Count(r => r.Type == "مطعم").ToString()),
@@ -9,7 +9,7 @@
         ("المخابز", Model.Count(r => r.Type == "مخبز").ToString()),
         ("المفعّلة", Model.Count(r => r.IsActive).ToString()),
         ("الطلبات", Model.Sum(r => r.Orders).ToString()),
-        ("إجمالي المبيعات", $"{totalSales:0.##} د.ل")
+    ("قيمة العروض", $"{totalOffersValue:0.##} د.ل")
     };
 }
 
@@ -44,7 +44,7 @@
                     <th class="p-2.5">الهاتف</th>
                     <th class="p-2.5">العروض</th>
                     <th class="p-2.5">الطلبات</th>
-                    <th class="p-2.5">المبيعات</th>
+                    <th class="p-2.5">قيمة العروض</th>
                     <th class="p-2.5 rounded-l-lg">الحالة</th>
                 </tr>
             </thead>
@@ -58,7 +58,7 @@
                         <td class="p-2.5" dir="ltr">@r.Phone</td>
                         <td class="p-2.5 font-semibold">@r.Offers</td>
                         <td class="p-2.5 font-semibold">@r.Orders</td>
-                        <td class="p-2.5 font-extrabold text-emerald-700">@r.TotalSales.ToString("0.##") د.ل</td>
+                        <td class="p-2.5 font-extrabold text-emerald-700">@r.ActiveOffersValue.ToString("0.##") د.ل</td>
                         <td class="p-2.5">
                             <form asp-action="Toggle" asp-route-id="@r.Id" method="post" class="inline-flex items-center gap-2">
                                 <span class="rounded-full px-2 py-0.5 text-[11px] font-bold @(r.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")">
