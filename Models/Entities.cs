@@ -47,6 +47,7 @@ public class Order
     public int Quantity { get; set; }
     [MaxLength(20)] public string Status { get; set; } = "قيد الانتظار";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    [MaxLength(30)] public string DeliveryMethod { get; set; } = "استلام شخصي";
 }
 
 public class Address

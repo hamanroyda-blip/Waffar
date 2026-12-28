@@ -75,8 +75,12 @@ public class CartController(AppDbContext db) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Checkout()
+    [HttpPost]
+    public async Task<IActionResult> Checkout(string deliveryMethod = "استلام شخصي")
     {
+        if (deliveryMethod is not ("استلام شخصي" or "دليفري"))
+            deliveryMethod = "استلام شخصي";
+
         var items = await db.CartItems.Include(c => c.Offer)
             .Where(c => c.CustomerId == Me && !c.Offer.IsDeleted)
             .ToListAsync();
@@ -107,6 +111,7 @@ public class CartController(AppDbContext db) : Controller
                 OfferId = item.OfferId,
                 Quantity = item.Quantity,
                 Status = "قيد الانتظار",
+                DeliveryMethod = deliveryMethod,
                 CreatedAt = DateTime.UtcNow
             });
         }

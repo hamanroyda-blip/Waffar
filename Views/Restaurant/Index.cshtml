@@ -43,14 +43,18 @@
 }
 else
 {
-    <div class="space-y-2.5">
+    <div class="card-soft p-4">
+<div class="space-y-2.5">
         @foreach (var r in pending.Take(5))
         {
             <div class="card-soft p-3.5 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 rounded-md px-2 py-0.5">#@r.Id</span>
                         <span class="text-sm font-bold text-gray-900 truncate">@r.Customer.Name</span>
+                        <span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-bold @(r.DeliveryMethod == "دليفري" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-700")">
+                            @r.DeliveryMethod
+                        </span>
                     </div>
                     <p class="text-xs text-gray-500 mt-1 truncate">@r.Offer.Title × @r.Quantity • @((r.Offer.NewPrice * r.Quantity).ToString("0.##")) د.ل</p>
                 </div>
@@ -60,5 +64,6 @@ else
                 </form>
             </div>
         }
+    </div>
     </div>
 }

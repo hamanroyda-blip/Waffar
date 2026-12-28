@@ -59,7 +59,20 @@ else
             <span>الإجمالي</span>
             <span>@total.ToString("0.##") د.ل</span>
         </div>
-        <form asp-controller="Cart" asp-action="Checkout" method="post" class="pt-2">
+
+        <form asp-controller="Cart" asp-action="Checkout" method="post" class="pt-3 border-t border-gray-100 space-y-3">
+            <div class="flex flex-wrap items-center gap-4 text-sm font-bold text-gray-800">
+                <span class="text-xs text-gray-500">طريقة الاستلام:</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="deliveryMethod" value="دليفري" class="!w-auto accent-emerald-700" />
+                    <span>دليفري</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="deliveryMethod" value="استلام شخصي" checked class="!w-auto accent-emerald-700" />
+                    <span>استلام شخصي</span>
+                </label>
+            </div>
+
             <button class="btn w-full !py-3">تأكيد الحجز وإرسال الطلب</button>
         </form>
     </div>
